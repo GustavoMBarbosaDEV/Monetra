@@ -1717,3 +1717,36 @@ body:has(#novaversao) .monebot{bottom:calc(170px + env(safe-area-inset-bottom,0p
 .conc-lista span small+small{display:block}
 .conc-lista b{white-space:nowrap}
 .conc-lista b.mais{color:var(--accent)}
+
+/* Visual em blocos: quadros de ponta a ponta no celular, atalhos numa barra só e botões de forma única */
+.card > .cardhead,.card > h2:first-child{position:static;margin:0 0 2px;padding:0;min-height:0}
+.card > .cardhead h2{white-space:normal;overflow:visible}
+.card,.card:has(> .cardhead),.card:has(> h2:first-child),.col > .card:first-child,.col > .card:has(> .cardhead):first-child,.col > .card:has(> h2:first-child):first-child{margin-top:12px}
+.card{border-radius:16px;padding:18px 16px}
+.card.orc{padding:16px 16px 8px}
+.nota,.ajlink{border-radius:16px}
+.nota{margin-top:12px}
+.btn:not(.mini){border-radius:12px;min-height:48px}
+.btn.mini{border-radius:8px}
+.btn.danger{border-radius:12px}
+.btn:not(.ghost):not(.danger):not(.mini):not(.google),.tema-claro .btn:not(.ghost):not(.danger):not(.mini):not(.google){background:var(--accent)}
+.stories .rslide .btn:not(.ghost):not(.danger):not(.mini):not(.google),.stories .sheetbtns .btn:not(.ghost):not(.danger):not(.mini):not(.google){background:#fff}
+.in{border-radius:12px}
+.chip,.ico{border-radius:10px}
+.qa{gap:0;background:var(--surface);border-radius:18px;overflow:hidden;box-shadow:var(--sombra)}
+.tema-claro .qa{box-shadow:0 10px 26px -14px rgba(0,0,0,.35)}
+.qa .q,.tema-claro .qa .q{border-radius:0;box-shadow:none;padding:14px 4px 12px}
+.qa .q + .q{border-left:1px solid var(--line)}
+.qa .q .qi{background:transparent;height:26px}
+.qa .q:hover .qi{background:transparent;color:var(--accent)}
+.qa .q:active{transform:none;background:var(--accent-soft)}
+.qa .q:focus-visible{outline-offset:-3px}
+@media (hover:hover){.qa .q:hover{transform:none;background:var(--accent-soft)}}
+.heroSaldo,.tema-escuro .heroSaldo{background:transparent;border:0;box-shadow:none;backdrop-filter:none;border-radius:0;padding:8px 0;overflow:visible}
+.heroSaldo .hs-aura{display:none}
+@media (max-width:860px){
+  #conteudo .card:not(.card .card):not(.perfilhead),#conteudo .nota:not(.card .nota){--l:max(16px,env(safe-area-inset-left,0px));--rr:max(16px,env(safe-area-inset-right,0px));margin-left:calc(var(--l) * -1);margin-right:calc(var(--rr) * -1);padding-left:var(--l);padding-right:var(--rr);border-radius:0;box-shadow:none}
+}
+@media (max-width:760px){
+  .bottomnav .navfab .fab,.tema-claro .bottomnav .navfab .fab{margin-top:-6px;width:60px;height:46px;border-radius:14px;background:var(--accent);box-shadow:none}
+}

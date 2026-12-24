@@ -1,12 +1,11 @@
 // @ts-check
 // Versão, novidades e endereços do app.
 "use strict";
-const VERSAO="5.10.0";
+const VERSAO="5.11.0";
 const NOVIDADES=[
-  "Conferir saldo no MoneBot: digite quanto tem no banco e ele diz se bate com o app e onde pode estar a diferença.",
-  "Na conferência do extrato, dá para usar o valor do banco ou marcar uma conta como paga com um toque.",
-  "Ao excluir uma conta fixa, o app mostra antes quanto o seu saldo vai mudar.",
-  "O app avisa quando você cadastra uma conta fixa que já existe."
+  "Visual novo, com as mesmas cores: no celular, os quadros vão de ponta a ponta e sobra mais espaço para nomes e valores.",
+  "Despesa, Receita, Conta fixa e Caixinha agora ficam juntas numa barra só.",
+  "Botões com o mesmo formato em todas as telas, no tema claro e no escuro."
 ];
 const ENDERECO_NOVO="https://monetraapp.web.app/";
 const APK_URL=ENDERECO_NOVO+"baixar";

@@ -12,6 +12,12 @@ escreva aqui o que mudou e marque o commit com uma tag (ex.: `v2.4.0`).
 
 ---
 
+## 5.11.0 — 24/12/2026 **Visual em blocos**
+
+- Quadros de ponta a ponta no celular, com o título dentro; no computador, cantos menores.
+- Atalhos do Início unidos numa barra só; saldo sem moldura.
+- Botões, campos e etiquetas com formatos padronizados. As cores não mudaram.
+
 ## 5.10.0 — 24/12/2026 **Conferir saldo e contas fixas mais seguras**
 
 - MoneBot: **Conferir saldo** compara o saldo digitado com o do app, já descontando o que ainda não saiu ou entrou, e aponta o lançamento com o valor exato da diferença.
