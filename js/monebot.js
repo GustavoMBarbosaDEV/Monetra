@@ -45,6 +45,7 @@ function asParcela(p){
 function responder(q){
   const t=" "+limpaPal(q)+" ", per=asPeriodo(t), resto=per?per.resto:t, ws=asTermos(resto.trim());
   const ks=per?per.ks:[todayKey], quando=(per?per.nome:nomeMes(todayKey)).toLowerCase(), emQ=(/^últimos/.test(quando)?"nos ":"em ")+quando, tem=(/** @type {RegExp} */ r)=>r.test(t);
+  if(tem(/\b(extratos?|conferir|concilia\w*|divergen\w*)\b/)) return {tit:"Envie o extrato do banco",linhas:["Toque em “Conferir extrato”, aqui embaixo, e escolha o PDF, OFX ou CSV. Eu mostro o que falta lançar, o que sobra e o que está com valor diferente."]};
   if(tem(/\b(ajuda|exemplos?|o que (voce )?(sabe|faz|responde|entende))\b/)) return {tit:"Pergunte sobre o seu dinheiro",linhas:["Eu respondo com os dados deste aparelho, sem enviar nada para fora. Toque numa sugestão ou escreva do seu jeito."]};
   if(tem(/\b(devo|deve|devendo|dividas?|emprestei|emprestimos?|me pagar)\b/)){
     const ds=state.config.dividas.map(d=>({d,falta:Math.max(0,Math.round((d.valor-pagoDiv(d))*100)/100)})).filter(x=>x.falta>0);
@@ -130,7 +131,7 @@ function htmlResposta(r){
     ${r.ir?`<button type="button" class="btn mini ghost" data-ascat="${esc(r.ir.cat)}|${esc(r.ir.mes)}">${esc(r.ir.txt)}</button>`:""}</div></div>`;
 }
 // MoneBot: robô do Monetra que conversa usando responder(); a conversa fica só na memória desta sessão
-/** @type {{eu:boolean,t?:string,r?:RespAssist}[]} */
+/** @type {{eu:boolean,t?:string,r?:RespAssist,conc?:Conc,arquivo?:string}[]} */
 let mbLog=[];
 /** Robô com a cara do app: tela escura, olhos verdes e as barras do logo como sorriso. @param {number} px @param {string} [cls] */
 const roboMB=(px,cls)=>`<svg class="robo ${cls||""}" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">  <g class="rb-corpo"><line x1="32" y1="7" x2="32" y2="14" stroke="#4CC79F" stroke-width="2.4" stroke-linecap="round"/><circle class="rb-ant" cx="32" cy="6" r="3.4" fill="#22D47A"/>
@@ -147,11 +148,12 @@ function mbPergunta(/** @type {string} */ texto){
   const i=/** @type {HTMLInputElement|null} */(document.getElementById("mb-perg")); if(i) i.focus();
 }
 function corpoMoneBot(){
-  const ola=`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span><div class="mb-bolha"><b>Oi! Eu sou o MoneBot.</b><p>Pergunte sobre o seu dinheiro que eu respondo com os seus dados. Tudo é calculado neste aparelho, nada sai daqui.</p></div></div>`;
-  const msgs=mbLog.map(m=>m.eu?`<div class="mb-msg eu"><div class="mb-bolha">${esc(m.t||"")}</div></div>`:`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span>${m.r?htmlResposta(m.r):""}</div>`).join("");
+  const ola=`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span><div class="mb-bolha"><b>Oi! Eu sou o MoneBot.</b><p>Pergunte sobre o seu dinheiro que eu respondo com os seus dados, ou envie o extrato do banco que eu mostro o que não bate. Tudo é calculado neste aparelho, nada sai daqui.</p></div></div>`;
+  const msgs=mbLog.map(m=>m.eu?`<div class="mb-msg eu"><div class="mb-bolha">${esc(m.t||"")}</div></div>`:`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span>${m.conc?htmlConc(m.conc):m.r?htmlResposta(m.r):""}</div>`).join("");
   const sug=AS_SUGESTOES.filter(x=>!mbLog.some(m=>m.eu&&m.t===x)).slice(0,mbLog.length?4:10);
   return `<div class="mb-chat" id="mb-chat" role="log" aria-live="polite">${ola}${msgs}</div>
     ${sug.length?`<div class="as-sug mb-sug">${sug.map(x=>`<button type="button" class="chip" data-asperg="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}
+    <label class="btn mini ghost mb-extrato">Conferir extrato (PDF, OFX ou CSV)<input class="sr" type="file" id="mb-arquivo" accept=".pdf,.ofx,.csv,.txt,application/pdf,text/csv"></label>
     <div class="mb-envio"><label class="sr" for="mb-perg">Sua pergunta</label><input class="in" id="mb-perg" type="text" placeholder="Pergunte ao MoneBot…" autocomplete="off" enterkeyhint="send" maxlength="160" data-autofocus>
     ${ReconhecimentoVoz?`<button type="button" class="mb-bt" data-asvoz="1" aria-pressed="false" aria-label="Perguntar falando">${ICON_MIC}</button>`:""}<button type="submit" class="mb-bt envia" aria-label="Enviar pergunta">${icq("seta-cima",20)}</button></div>`;
 }

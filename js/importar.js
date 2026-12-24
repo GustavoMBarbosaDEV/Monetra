@@ -109,6 +109,8 @@ function parsePDF(linhas){
   const itens=[]; let dataCtx="", sinalCtx=0;
   const ls=linhas.map(l=>({l,n:norm(l),dt:achaDataPDF(l,anoRef),vs:valoresPDF(l)}));
   const temSinal=ls.some(x=>x.vs.some(v=>v.sinal));
+  // Nubank agrupa os lançamentos em "Total de entradas" e "Total de saídas": o sentido vem da seção
+  const porSecao=/total de entradas/.test(tudo)&&/total de saidas/.test(tudo);
   ls.forEach(({l,n,dt,vs})=>{
     if(/total de saidas|^saidas\b|saidas do dia/.test(n)) sinalCtx=-1; else if(/total de entradas|^entradas\b|entradas do dia/.test(n)) sinalCtx=1;
     if(dt&&!vs.length){ const resto=n.slice(0,dt.ini)+n.slice(dt.fim); if(!resto.split(/[^a-z]+/).some(w=>w.length>=3&&!PDF_SO_DATA.has(w))) dataCtx=dt.iso; return; }
@@ -123,7 +125,9 @@ function parsePDF(linhas){
     desc=desc.replace(/(US\$|USD|U\$)\s?\d[\d.]*,\d{2}/gi," ").replace(/R\$|US\$|\bUSD\b/gi," ").replace(/(^|\s)\d{4,}(?=\s|$)/g," ").replace(/\s+/g," ").replace(/^[\s\-–—:|•·]+|[\s\-–—:|•·]+$/g,"").trim();
     if(desc.length<2) return;
     let v=alvo.v;
-    if(!alvo.sinal&&!cartao){ const nd=norm(desc); v=temSinal||sinalCtx>0||/recebid|deposito|salario|credito em conta|estorno|rendimento|resgate|devolu/.test(nd)?Math.abs(v):-Math.abs(v); }
+    // no Nubank a descrição termina em "- •••.000-•• - " e o traço pareceria um sinal de menos
+    if(porSecao&&sinalCtx&&!cartao) v=sinalCtx*Math.abs(v);
+    else if(!alvo.sinal&&!cartao){ const nd=norm(desc); v=temSinal||sinalCtx>0||/recebid|deposito|salario|credito em conta|estorno|rendimento|resgate|devolu/.test(nd)?Math.abs(v):-Math.abs(v); }
     itens.push({data,valor:v,desc,fitid:""});
   });
   return {itens,cartao,erro:itens.length?"":"Não reconheci nenhum lançamento neste PDF. Cada linha precisa ter data e valor. Se puder, baixe o extrato em OFX ou CSV no app do banco."};

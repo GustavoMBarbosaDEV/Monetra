@@ -1,12 +1,11 @@
 // @ts-check
 // Versão, novidades e endereços do app.
 "use strict";
-const VERSAO="5.8.8";
+const VERSAO="5.9.0";
 const NOVIDADES=[
-  "Conheça o MoneBot, o robozinho no canto da tela: pergunte, por exemplo, “quanto gastei com mercado este mês?” ou “quando termino de pagar as parcelas?”.",
-  "As respostas são calculadas neste aparelho, com os seus dados. Nada é enviado para fora.",
-  "Dá para perguntar falando, pelo microfone da conversa, e ir direto para os lançamentos da categoria.",
-  "No celular, o MoneBot fica encostado na borda da tela, sem cobrir os botões. Toque para conversar ou arraste para mudar de lado e de altura; ele lembra onde você deixou."
+  "O MoneBot agora confere o extrato: envie o PDF, OFX ou CSV do banco e ele mostra o que falta lançar, o que sobra e o que está com valor diferente.",
+  "O que estiver faltando pode ser lançado de uma vez, depois de você revisar.",
+  "Corrigida a leitura do PDF do Nubank, que mostrava alguns Pix enviados como dinheiro recebido."
 ];
 const ENDERECO_NOVO="https://monetraapp.web.app/";
 const APK_URL=ENDERECO_NOVO+"baixar";

@@ -1703,3 +1703,15 @@ body:has(#novaversao) .monebot{bottom:calc(170px + env(safe-area-inset-bottom,0p
   @keyframes mbAntena{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.55;transform:scale(1.25)}}
   @keyframes mbAceno{0%,100%{transform:rotate(0)}30%{transform:rotate(-8deg)}70%{transform:rotate(8deg)}}
 }
+
+/* MoneBot: conferência de extrato */
+.mb-extrato{align-self:flex-start;min-height:44px;cursor:pointer}
+.mb-extrato:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.conc h3{margin:10px 0 2px;font-size:13.5px}
+.conc-lista{list-style:none;margin:0;padding:0}
+.conc-lista li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px;line-height:1.35}
+.conc-lista span{min-width:0;overflow-wrap:anywhere}
+.conc-lista small{color:var(--muted)}
+.conc-lista span small+small{display:block}
+.conc-lista b{white-space:nowrap}
+.conc-lista b.mais{color:var(--accent)}

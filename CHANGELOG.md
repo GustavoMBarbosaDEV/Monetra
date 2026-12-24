@@ -12,6 +12,12 @@ escreva aqui o que mudou e marque o commit com uma tag (ex.: `v2.4.0`).
 
 ---
 
+## 5.9.0 — 24/12/2026 **MoneBot confere o extrato**
+
+- O MoneBot lê o extrato da conta (PDF, OFX ou CSV) e mostra o que falta lançar, o que sobra no app, os valores diferentes e os Pix que voltaram no mesmo dia. Tudo no aparelho.
+- Os lançamentos que faltam vão para a tela de importação, para revisar antes de salvar.
+- Corrigido: no PDF do Nubank, o traço depois do CPF fazia o valor ser lido com o sinal errado.
+
 ## 5.8.8 — 11/11/2026 **MoneBot na borda e Perfil sem espaço vazio**
 
 - **MoneBot no celular:** fica encostado na borda da tela, meio escondido e sem o nome embaixo, para não cobrir botões e campos (como o atalho Caixinha no Início e o campo Qual dia útil no Perfil). Tocar abre a conversa; arrastar muda o lado e a altura, e ele lembra onde ficou. No computador, nada muda.
