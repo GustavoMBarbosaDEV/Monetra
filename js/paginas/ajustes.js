@@ -17,6 +17,7 @@ function viewAjustes(){
   return `<div class="grid"><div class="col">
     ${secaoMes("aj-fixas","Contas fixas",ativos.length?brl(soma(ativos))+"/mês · "+ativos.length+(ativos.length===1?" conta":" contas"):"nenhuma ainda",ICON.repete,`<div class="card"><div class="cardhead"><h2>Contas fixas</h2><span class="num muted">${ativos.length?brl(soma(ativos))+"/mês":""}</span></div>
     ${ativos.length?`<div>${ativos.slice().sort((a,b)=>a.dia-b.dia).map(f=>`<button type="button" class="item" data-edit="fixo" data-id="${esc(f.id)}" style="--dot:${catColor(f.cat)}"><span class="pill">dia ${pad2(f.dia)}</span><span class="desc"><b>${esc(f.nome)}</b><small>${esc(catName(f.cat))} · ${esc(formaNome(f.forma))}${f.desde>todayKey?" · começa em "+abrMes(f.desde):""}</small></span><span class="v">${brl(f.valor)}</span></button>`).join("")}</div>`:`<p class="hint">Nenhuma conta fixa ainda. Exemplos: aluguel, internet, plano de celular, academia, streaming.</p>`}
+    ${fixosRepetidos().map(f=>`<p class="note">“${esc(f.nome)}” aparece mais de uma vez e está sendo descontada em dobro. Se for repetida, toque nela e exclua a sobra.</p>`).join("")}
     ${encerrados.length?`<p class="hint">${encerrados.length} conta(s) encerrada(s) continuam aparecendo nos meses em que valiam.</p>`:""}
     <button class="btn ghost" data-novo="fixo" type="button">+ Nova conta fixa</button></div>`)}
 

@@ -2,7 +2,7 @@
 // MoneBot: perguntas e respostas com os dados do aparelho.
 "use strict";
 // Pergunte ao Monetra: entende perguntas em português e responde com os dados do próprio aparelho (nada sai dele)
-/** @typedef {{tit:string,valor?:number|null,linhas:string[],barras?:{nome:string,v:number}[],ir?:{txt:string,cat:string,mes:MesKey}|null}} RespAssist */
+/** @typedef {{tit:string,valor?:number|null,linhas:string[],barras?:{nome:string,v:number}[],ir?:{txt:string,cat:string,mes:MesKey}|null,lancar?:number}} RespAssist */
 const AS_SUGESTOES=["Quanto gastei com mercado este mês?","Onde mais gastei no mês passado?","Gastei mais que no mês passado?","Quanto gasto por mês em média?","Quando termino de pagar as parcelas?","Quanto está a fatura do cartão?","Quanto falta para as minhas metas?","Quanto tenho na caixinha?","Quanto gasto com contas fixas?","Quanto eu devo?"];
 const AS_PARADA=new Set("quanto quantos quantas quanta qual quais quando onde como que o a os as um uma de do da dos das em no na nos nas ao aos com pra pro para por pelo pela meu minha meus minhas eu me mim ja foi foram foi esta estao esse este essa nesse neste nessa nesta tenho tive estou gastei gasto gastos gastando gastar gastamos despesa despesas paguei pago pagar mais menos total valor ate e ou mes meses ano vez vezes ai la isso aquilo tudo todo toda todos todas fiz tem teve".split(" "));
 const AS_MESES=NOMES.map(n=>limpaPal(n));
@@ -128,10 +128,11 @@ function htmlResposta(r){
     <b class="as-tit">${esc(r.tit)}</b>${typeof r.valor==="number"?`<span class="as-valor num">${brl(r.valor)}</span>`:""}
     ${r.linhas.map(l=>`<p>${esc(l)}</p>`).join("")}
     ${r.barras&&r.barras.length?`<ul class="as-barras">${r.barras.map(b=>`<li><span>${esc(b.nome)}</span><b class="num">${brl(b.v)}</b><i aria-hidden="true"><i style="width:${Math.max(4,Math.round(Math.abs(b.v)/max*100))}%"></i></i></li>`).join("")}</ul>`:""}
+    ${r.lancar?`<button type="button" class="btn mini ghost" data-blancar="${r.lancar}">Lançar ${r.lancar<0?"despesa":"receita"} de ${brl(Math.abs(r.lancar)/100)}</button>`:""}
     ${r.ir?`<button type="button" class="btn mini ghost" data-ascat="${esc(r.ir.cat)}|${esc(r.ir.mes)}">${esc(r.ir.txt)}</button>`:""}</div></div>`;
 }
 // MoneBot: robô do Monetra que conversa usando responder(); a conversa fica só na memória desta sessão
-/** @type {{eu:boolean,t?:string,r?:RespAssist,conc?:Conc,arquivo?:string}[]} */
+/** @type {{eu:boolean,t?:string,r?:RespAssist,conc?:Conc,itens?:{data:string,valor:number,desc:string}[],arquivo?:string}[]} */
 let mbLog=[];
 /** Robô com a cara do app: tela escura, olhos verdes e as barras do logo como sorriso. @param {number} px @param {string} [cls] */
 const roboMB=(px,cls)=>`<svg class="robo ${cls||""}" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">  <g class="rb-corpo"><line x1="32" y1="7" x2="32" y2="14" stroke="#4CC79F" stroke-width="2.4" stroke-linecap="round"/><circle class="rb-ant" cx="32" cy="6" r="3.4" fill="#22D47A"/>
@@ -142,18 +143,22 @@ const roboMB=(px,cls)=>`<svg class="robo ${cls||""}" viewBox="0 0 64 64" width="
 const MB_FALLBACK=/** @type {RespAssist} */({tit:"Ainda não sei responder isso",linhas:["Pergunte sobre gastos, categorias, meses, parcelas, cartão, metas, caixinha, contas fixas ou dívidas. Toque numa sugestão para ver como."]});
 function mbPergunta(/** @type {string} */ texto){
   const q=String(texto||"").replace(/\s+/g," ").trim().slice(0,160); if(!q) return;
-  mbLog.push({eu:true,t:q}); mbLog.push({eu:false,r:responder(q.toLowerCase())||MB_FALLBACK}); if(mbLog.length>40) mbLog=mbLog.slice(-40);
+  const num=/-?\d[\d.]*(,\d{1,2})?/.exec(q), falaSaldo=/\bsaldo\b/i.test(q)&&/\b(banco|conta|nubank|confer\w*)\b/i.test(q);
+  if(falaSaldo&&!num){ mbPedeSaldo(); return; }
+  const v=num&&(falaSaldo||(mbEsperaSaldo&&/^(r\$)?\s*-?[\d.,\s]+(reais)?$/i.test(q)))?parseMoney(num[0]):NaN; mbEsperaSaldo=false;
+  mbLog.push({eu:true,t:q}); mbLog.push({eu:false,r:isFinite(v)?confereSaldo(v):responder(q.toLowerCase())||MB_FALLBACK}); if(mbLog.length>40) mbLog=mbLog.slice(-40);
   renderSheet(); const c=document.getElementById("mb-chat"); if(c) c.scrollTop=c.scrollHeight;
   const ult=mbLog[mbLog.length-1]; if(ult.r) anunciar(ult.r.tit+(typeof ult.r.valor==="number"?": "+brl(ult.r.valor):""));
   const i=/** @type {HTMLInputElement|null} */(document.getElementById("mb-perg")); if(i) i.focus();
 }
 function corpoMoneBot(){
   const ola=`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span><div class="mb-bolha"><b>Oi! Eu sou o MoneBot.</b><p>Pergunte sobre o seu dinheiro que eu respondo com os seus dados, ou envie o extrato do banco que eu mostro o que não bate. Tudo é calculado neste aparelho, nada sai daqui.</p></div></div>`;
-  const msgs=mbLog.map(m=>m.eu?`<div class="mb-msg eu"><div class="mb-bolha">${esc(m.t||"")}</div></div>`:`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span>${m.conc?htmlConc(m.conc):m.r?htmlResposta(m.r):""}</div>`).join("");
+  mbLog.forEach(m=>{ if(m.conc&&m.itens) m.conc=conciliar(m.itens); }); // refaz a conta com o que já foi corrigido
+  const msgs=mbLog.map((m,i)=>m.eu?`<div class="mb-msg eu"><div class="mb-bolha">${esc(m.t||"")}</div></div>`:`<div class="mb-msg bot"><span class="mb-av">${roboMB(30)}</span>${m.conc?htmlConc(m.conc,i):m.r?htmlResposta(m.r):""}</div>`).join("");
   const sug=AS_SUGESTOES.filter(x=>!mbLog.some(m=>m.eu&&m.t===x)).slice(0,mbLog.length?4:10);
   return `<div class="mb-chat" id="mb-chat" role="log" aria-live="polite">${ola}${msgs}</div>
     ${sug.length?`<div class="as-sug mb-sug">${sug.map(x=>`<button type="button" class="chip" data-asperg="${esc(x)}">${esc(x)}</button>`).join("")}</div>`:""}
-    <label class="btn mini ghost mb-extrato">Conferir extrato (PDF, OFX ou CSV)<input class="sr" type="file" id="mb-arquivo" accept=".pdf,.ofx,.csv,.txt,application/pdf,text/csv"></label>
+    <div class="mb-confere"><button type="button" class="btn mini ghost" data-bsaldo="1">Conferir saldo</button><label class="btn mini ghost mb-extrato">Conferir extrato<input class="sr" type="file" id="mb-arquivo" accept=".pdf,.ofx,.csv,.txt,application/pdf,text/csv"></label></div>
     <div class="mb-envio"><label class="sr" for="mb-perg">Sua pergunta</label><input class="in" id="mb-perg" type="text" placeholder="Pergunte ao MoneBot…" autocomplete="off" enterkeyhint="send" maxlength="160" data-autofocus>
     ${ReconhecimentoVoz?`<button type="button" class="mb-bt" data-asvoz="1" aria-pressed="false" aria-label="Perguntar falando">${ICON_MIC}</button>`:""}<button type="submit" class="mb-bt envia" aria-label="Enviar pergunta">${icq("seta-cima",20)}</button></div>`;
 }

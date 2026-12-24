@@ -1,11 +1,12 @@
 // @ts-check
 // Versão, novidades e endereços do app.
 "use strict";
-const VERSAO="5.9.0";
+const VERSAO="5.10.0";
 const NOVIDADES=[
-  "O MoneBot agora confere o extrato: envie o PDF, OFX ou CSV do banco e ele mostra o que falta lançar, o que sobra e o que está com valor diferente.",
-  "O que estiver faltando pode ser lançado de uma vez, depois de você revisar.",
-  "Corrigida a leitura do PDF do Nubank, que mostrava alguns Pix enviados como dinheiro recebido."
+  "Conferir saldo no MoneBot: digite quanto tem no banco e ele diz se bate com o app e onde pode estar a diferença.",
+  "Na conferência do extrato, dá para usar o valor do banco ou marcar uma conta como paga com um toque.",
+  "Ao excluir uma conta fixa, o app mostra antes quanto o seu saldo vai mudar.",
+  "O app avisa quando você cadastra uma conta fixa que já existe."
 ];
 const ENDERECO_NOVO="https://monetraapp.web.app/";
 const APK_URL=ENDERECO_NOVO+"baixar";

@@ -138,7 +138,7 @@ function renderSheet(){
       ${selConta(it?it.contaId:null,"Sai da conta")}
       <p class="hint">Entra sozinha nas despesas de todos os meses a partir do mês escolhido. Em cada mês você marca se já pagou.</p>`;
     const apartir=ui.tab==="mes"?k:todayKey;
-    if(!novo) corpo+=`<div class="zona"><p class="hint">Excluir a partir de ${esc(abrMes(apartir))} mantém a conta nos meses anteriores (o histórico continua certo).</p><button class="link danger" type="button" data-sexcluirfixo="todos">Apagar de todos os meses</button></div>`;
+    if(!novo) corpo+=`<div class="zona"><p class="hint">Excluir a partir de ${esc(abrMes(apartir))} mantém a conta nos meses anteriores e ${esc(textoEfeito(efeitoExcluirFixo(it.id,apartir)))}.</p><button class="link danger" type="button" data-sapagatudo="1">Apagar de todos os meses</button></div>`;
     sub=""; botoes=novo?`<button class="btn" type="submit">Salvar</button>`:`<button class="btn danger" type="button" data-sexcluirfixo="mes">Excluir a partir de ${esc(abrMes(apartir))}</button><button class="btn" type="submit">Salvar</button>`;
   }else if(s.tipo==="fixoMes"){
     corpo=`<p class="hint">${esc(catName(it.cat))} · vence dia ${pad2(it.dia)} · ${esc(formaNome(it.forma))}</p>

@@ -19,7 +19,7 @@ function atualizaBusca(){
   state.config.fixos.forEach(f=>{ if(bate(f.nome+" "+catName(f.cat)+" fixa",f.valor)) res.push({k:null,tipo:"fixo",id:f.id,t:f.nome,s:"conta fixa · dia "+pad2(f.dia),v:-f.valor}); });
   el.innerHTML=blocoDest+(res.length?`<p class="hint">${res.length} resultado${res.length===1?"":"s"}</p>`+res.slice(0,60).map(x=>`<button type="button" class="item" data-sres="${x.tipo}" data-id="${esc(x.id)}" data-mes="${x.k||""}"><span class="pill">${x.k?esc(abrMes(x.k)):"fixa"}</span><span class="desc"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="v ${x.v>0?"pos":""}">${brl(Math.abs(x.v))}</span></button>`).join(""):(blocoDest?"":'<p class="hint">Nada encontrado.</p>'));
 }
-function erroSheet(msg,campo){ salvando=false; const e=document.getElementById("s-erro"); if(e){ e.textContent=msg; e.hidden=false; } if(campo){ const c=document.getElementById(campo); if(c) c.focus(); } }
+function erroSheet(msg,campo){ salvando=false; const e=document.getElementById("s-erro"); if(e){ e.textContent=msg; e.hidden=false; } if(campo){ const c=document.getElementById(campo); if(c) c.focus(); } else if(e) e.scrollIntoView({block:"center"}); }
 const TIPOS_COM_ITEM=["bem","desafio","viagem","gasto","avulso","caixinha","fixo","fixoMes","parcela","renda","rendaMes","categoria","meta","conta","cartao","transf","divida"];
 let salvando=false;
 const campoTexto=id=>{ const el=/** @type {HTMLInputElement|null} */(document.getElementById(id)); return el?el.value:""; };
@@ -176,6 +176,8 @@ function salvarSheet(outro){
     /** @type {any} */
     const d=s.tipo==="fixo"?{nome,valor:v,dia:Math.min(31,Math.max(1,Math.round(Number(val("s-diafixo"))||1))),cat:radio("s-cat")||"",forma:radio("s-forma")||"boleto",desde:val("s-desde")||k}:{nome,valor:v,dia:Math.min(31,Math.max(1,Math.round(Number(val("s-diarenda"))||1))),desde:val("s-desde")||k};
     const ct=valSel("s-conta"); d.contaId=ct||null;
+    if(s.tipo==="fixo"){ const atual=s.id?itemAtual():null, rep=!atual||limpaPal(atual.nome)!==limpaPal(nome)?fixoRepetido(nome,d.desde,atual&&atual.ate,s.id):null;
+      if(rep&&s.repOk!==limpaPal(nome)){ s.repOk=limpaPal(nome); return erroSheet("Você já tem “"+rep.nome+"” como conta fixa, de "+brl(rep.valor)+" por mês. Se forem duas contas mesmo, toque em Salvar de novo."); } }
     if(s.id) Object.assign(itemAtual(),d); else state.config[lista].push(Object.assign({id:(s.tipo==="fixo"?"f":"r")+uidGen(),ate:null},d));
     save("config"); closeSheet(); render(); toast(s.id?"Atualizado.":(s.tipo==="fixo"?"Conta fixa criada. Ela entra sozinha todo mês.":"Renda fixa criada. Ela entra sozinha todo mês.")); return;
   }
@@ -251,7 +253,7 @@ function bindSheet(r){
   let apertouFundo=false;
   r.addEventListener("pointerdown",e=>{ apertouFundo=!!(e.target.classList&&e.target.classList.contains("sheet-wrap")); });
   r.addEventListener("click",e=>{
-    const b=e.target.closest("[data-sir],[data-asperg],[data-ascat],[data-asvoz],[data-conclancar],[data-scat],[data-falar],[data-rauto],[data-mesano],[data-messel],[data-mesok],[data-calctipo],[data-calcmeta],[data-simtaxa],[data-simdiv],[data-avsemana],[data-avsal],[data-lg],[data-avaliar],[data-salextra],[data-semnav],[data-avbackup],[data-avbackupdepois],[data-desmodelo],[data-caledit],[data-callancar],[data-vgcot],[data-rtoque],[data-addtag],[data-addsub],[data-delsub],[data-divpag],[data-divquitar],[data-divdelpag],[data-avdiv],[data-avretro],[data-rpasso],[data-rano],[data-rshare],[data-avpagar],[data-avgrupo],[data-avmes],[data-avassin],[data-avperfil],[data-impok],[data-impvoltar],[data-impsenha],[data-sguardarmeta],[data-sexcluirfixo],[data-sfechar],[data-sapagar],[data-sencerrar],[data-spular],[data-sabrir],[data-outro],[data-sres],[data-snovacat],[data-scriacat]");
+    const b=e.target.closest("[data-sir],[data-asperg],[data-ascat],[data-asvoz],[data-conclancar],[data-concfix],[data-bsaldo],[data-blancar],[data-sapagatudo],[data-scat],[data-falar],[data-rauto],[data-mesano],[data-messel],[data-mesok],[data-calctipo],[data-calcmeta],[data-simtaxa],[data-simdiv],[data-avsemana],[data-avsal],[data-lg],[data-avaliar],[data-salextra],[data-semnav],[data-avbackup],[data-avbackupdepois],[data-desmodelo],[data-caledit],[data-callancar],[data-vgcot],[data-rtoque],[data-addtag],[data-addsub],[data-delsub],[data-divpag],[data-divquitar],[data-divdelpag],[data-avdiv],[data-avretro],[data-rpasso],[data-rano],[data-rshare],[data-avpagar],[data-avgrupo],[data-avmes],[data-avassin],[data-avperfil],[data-impok],[data-impvoltar],[data-impsenha],[data-sguardarmeta],[data-sexcluirfixo],[data-sfechar],[data-sapagar],[data-sencerrar],[data-spular],[data-sabrir],[data-outro],[data-sres],[data-snovacat],[data-scriacat]");
     if(!b) return;
     if(b.dataset.sfechar!==undefined){ if(b.tagName==="BUTTON"||(e.target===b&&apertouFundo)) closeSheet(); return; }
     const s=ui.sheet, k=mesSheet();
@@ -300,6 +302,12 @@ function bindSheet(r){
     if(b.dataset.impvoltar){ s.itens=null; s.erroImp=""; s.pdfArq=null; s.pedeSenha=false; s.lendo=false; renderSheet(); return; }
     if(b.dataset.impsenha){ tentaSenhaPDF(); return; }
     if(b.dataset.sguardarmeta){ const id=s.id; openSheet("caixinha",null,{cxTipo:"guardar",metaId:id}); return; }
+    if(b.dataset.sapagatudo){ const ef=efeitoExcluirFixo(s.id,null), z=b.closest(".zona"); if(!z) return;
+      z.innerHTML=`<p class="hint" role="alert">Apagar de todos os meses também mexe no passado: <b>${esc(textoEfeito(ef))}</b>. Para só parar de pagar, use “Excluir a partir de”.</p><button class="btn danger" type="button" data-sexcluirfixo="todos">Apagar mesmo assim</button>`;
+      /** @type {HTMLElement} */(z.querySelector("button")).focus(); return; }
+    if(b.dataset.concfix){ mbCorrige(b.dataset.concfix); return; }
+    if(b.dataset.bsaldo){ mbPedeSaldo(); return; }
+    if(b.dataset.blancar){ const v=Number(b.dataset.blancar)/100; openSheet(v<0?"gasto":"avulso",null,{valorRasc:moneyInput(Math.abs(v)),mes:todayKey}); return; }
     if(b.dataset.sexcluirfixo){ const id=s.id, apartir=b.dataset.sexcluirfixo==="todos"?null:(s.tipo==="fixoMes"||ui.tab==="mes"?k:todayKey); closeSheet(); excluirFixo(id,apartir); return; }
     if(b.dataset.snovacat){ const bx=document.getElementById("s-novacatbox"); bx.hidden=!bx.hidden; if(!bx.hidden) document.getElementById("s-novacat").focus(); return; }
     if(b.dataset.scriacat){ const inp=document.getElementById("s-novacat"), nome=(inp.value||"").trim(); if(!nome){ inp.focus(); return; }

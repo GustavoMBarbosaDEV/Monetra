@@ -265,6 +265,7 @@
  * @property {string} [erroImp]
  * @property {any} [arquivo]
  * @property {string} [valorRasc]
+ * @property {string} [repOk]
  * @property {number} [simSaldo]
  * @property {string} [metaId]
  * @property {string} [nomeRasc]

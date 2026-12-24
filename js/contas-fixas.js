@@ -1,11 +1,29 @@
 // @ts-check
 // Contas fixas pagas, pendências e card de lembretes.
 "use strict";
+/** Quanto o saldo de hoje muda ao excluir a conta: soma dos meses já contados que deixariam de contar. @param {string} id @param {MesKey|null} apartir */
+function efeitoExcluirFixo(id,apartir){
+  const f=state.config.fixos.find(x=>x.id===id); if(!f) return {valor:0,meses:0};
+  const tudo=!apartir||f.desde>=apartir; let valor=0, meses=0;
+  MESES.filter(k=>k<=todayKey&&(tudo||k>=apartir)).forEach(k=>{ const x=fixosDoMes(k).find(y=>y.id===id); if(x&&!x.pular){ valor+=Number(x.valor)||0; meses++; } });
+  return {valor:Math.round(valor*100)/100,meses};
+}
+const textoEfeito=(/** @type {{valor:number,meses:number}} */ e)=>e.valor?"o saldo de hoje sobe "+brl(e.valor)+" ("+e.meses+(e.meses===1?" mês":" meses")+")":"o saldo de hoje não muda";
+/** Outra conta fixa com o mesmo nome valendo no mesmo período. @param {string} nome @param {MesKey} desde @param {MesKey|null|undefined} ate @param {string|null} id */
+function fixoRepetido(nome,desde,ate,id){
+  const n=limpaPal(nome);
+  return state.config.fixos.find(f=>f.id!==id&&limpaPal(f.nome)===n&&(!f.ate||(f.ate>=desde&&f.ate>=f.desde))&&(!ate||f.desde<=ate))||null;
+}
+/** Contas fixas repetidas que valem deste mês em diante. */
+function fixosRepetidos(){
+  const vistos=new Set();
+  return state.config.fixos.filter(f=>{ if(f.ate&&(f.ate<todayKey||f.ate<f.desde)) return false; const n=limpaPal(f.nome); if(vistos.has(n)) return false; const r=fixoRepetido(f.nome,f.desde>todayKey?f.desde:todayKey,f.ate,f.id); if(r) vistos.add(n); return !!r; });
+}
 function excluirFixo(id,apartir){
   const f=state.config.fixos.find(x=>x.id===id); if(!f) return;
-  if(!apartir||f.desde>=apartir){ apagarItem("config","fixos",id,"Conta fixa “"+f.nome+"” apagada."); return; }
-  const antes=f.ate, novoAte=shiftKey(apartir,-1); f.ate=(f.ate&&f.ate<novoAte)?f.ate:novoAte; save("config"); render();
-  toast("“"+f.nome+"” excluída a partir de "+abrMes(apartir)+".","Desfazer",()=>{ const g=state.config.fixos.find(x=>x.id===id); if(g){ g.ate=antes; save("config"); render(); toast("Desfeito."); } });
+  if(!apartir||f.desde>=apartir){ const ef=efeitoExcluirFixo(id,null); apagarItem("config","fixos",id,"“"+f.nome+"” apagada: "+textoEfeito(ef)+"."); return; }
+  const ef=efeitoExcluirFixo(id,apartir), antes=f.ate, novoAte=shiftKey(apartir,-1); f.ate=(f.ate&&f.ate<novoAte)?f.ate:novoAte; save("config"); render();
+  toast("“"+f.nome+"” excluída a partir de "+abrMes(apartir)+": "+textoEfeito(ef)+".","Desfazer",()=>{ const g=state.config.fixos.find(x=>x.id===id); if(g){ g.ate=antes; save("config"); render(); toast("Desfeito."); } });
 }
 function marcaPago(tipo,id,k,pago,silencioso){
   const m=getMonth(k), hoje=new Date(), data=hoje.getFullYear()+"-"+pad2(hoje.getMonth()+1)+"-"+pad2(hoje.getDate());

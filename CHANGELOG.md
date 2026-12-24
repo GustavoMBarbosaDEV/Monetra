@@ -12,6 +12,14 @@ escreva aqui o que mudou e marque o commit com uma tag (ex.: `v2.4.0`).
 
 ---
 
+## 5.10.0 — 24/12/2026 **Conferir saldo e contas fixas mais seguras**
+
+- MoneBot: **Conferir saldo** compara o saldo digitado com o do app, já descontando o que ainda não saiu ou entrou, e aponta o lançamento com o valor exato da diferença.
+- MoneBot: na conferência do extrato, botões para usar o valor do banco e para marcar como pago, com Desfazer.
+- Contas fixas: excluir mostra quanto o saldo muda; apagar de todos os meses pede confirmação.
+- Contas fixas: aviso ao cadastrar um nome repetido e na lista, quando já há duas iguais.
+- Dependências de build e de teste atualizadas (websocket-driver, tar, ws e outras). O app publicado não usa esses pacotes.
+
 ## 5.9.0 — 24/12/2026 **MoneBot confere o extrato**
 
 - O MoneBot lê o extrato da conta (PDF, OFX ou CSV) e mostra o que falta lançar, o que sobra no app, os valores diferentes e os Pix que voltaram no mesmo dia. Tudo no aparelho.
